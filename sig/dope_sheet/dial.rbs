@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # A number that a game turns to new settings as things happen, such as
+  # how fast its time flows: each turn moves the number from wherever it is
+  # when the turn starts to the new setting, over a time, along a curve. A
+  # turn that starts while another is under way takes over from it. A dial
+  # is a value: turning it answers a new dial.
+  class Dial < Data
+    # A dial set to +setting+ since before any time, which turns along
+    # +ease+, an Ease curve, <tt>:linear</tt> unless given.
+    def self.steady: (Float setting, ?ease: Ease::curve) -> Dial
+
+    # A dial set to +setting+ before its first turn, then turned by +turns+,
+    # along +ease+.
+    def self.new: (setting: Float, ease: Ease::curve, turns: Array[Tween]) -> instance
+
+    def initialize: (setting: Float, ease: Ease::curve, turns: Array[Tween]) -> void
+
+    # Where the dial is before its first turn.
+    attr_reader setting: Float
+
+    # The curve every turn of the dial moves along.
+    attr_reader ease: Ease::curve
+
+    # The turns, in order of their starts, each from where the dial was
+    # when it started.
+    attr_reader turns: Array[Tween]
+
+    # The dial turned to +to+ at the time +at+, over +over+ seconds, along
+    # #ease. The turn starts from where the dial is at +at+, and takes over
+    # from any turn under way.
+    def turn: (Float to, at: Float, over: Float) -> Dial
+
+    # Where the dial is at +time+: where the latest turn started by then
+    # has moved it, as a Tween answers, or #setting before the first turn.
+    def at: (Float time) -> Float
+
+    private def latest: (Float time) -> Tween?
+
+    private def placed: (Tween turn) -> Array[Tween]
+  end
+end

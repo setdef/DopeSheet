@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # How much of something shows, from 0 to 1, as it fades in from #start
+  # and out to #finish, such as a title, a mark, or a caption: it rises over
+  # #fade_in seconds from #start, and falls over #fade_out seconds to
+  # #finish, steadily.
+  class Fade < Data
+    # A fade from +start+ to +finish+, which is never unless given, over
+    # +fade_in+ and +fade_out+ seconds, which are 0 unless given: a cut,
+    # which shows from +start+ and is gone at +finish+.
+    def self.new: (start: Float, ?finish: Float, ?fade_in: Float, ?fade_out: Float) -> instance
+
+    def initialize: (start: Float, ?finish: Float, ?fade_in: Float, ?fade_out: Float) -> void
+
+    # When the fade in starts.
+    attr_reader start: Float
+
+    # When the fade out ends.
+    attr_reader finish: Float
+
+    # How long the fade in takes.
+    attr_reader fade_in: Float
+
+    # How long the fade out takes.
+    attr_reader fade_out: Float
+
+    # How much shows at +time+: 0 before #start and from #finish on, and
+    # otherwise the lesser of how far it has faded in and how far it has
+    # still to fade out, each the time since #start, or the time left before
+    # #finish, as a share of its fade.
+    def at: (Float time) -> Float
+
+    private def rise: () -> In
+
+    private def fall: () -> Out
+
+    # How far a fade in that starts at #start has gone.
+    class In < Data
+      # A fade in from +start+ over +length+ seconds.
+      def self.new: (Float start, Float length) -> instance
+
+      def initialize: (Float start, Float length) -> void
+
+      # When the fade starts.
+      attr_reader start: Float
+
+      # How long the fade takes; 0 for a cut.
+      attr_reader length: Float
+
+      # How far the fade has gone at +time+, from 0 to 1.
+      def at: (Float time) -> Float
+
+      private def share: (Float time) -> Float
+
+      private def cut: (Float time) -> Float
+    end
+
+    # How far a fade out that ends at #finish has still to go.
+    class Out < Data
+      # A fade out to +finish+ over +length+ seconds.
+      def self.new: (Float finish, Float length) -> instance
+
+      def initialize: (Float finish, Float length) -> void
+
+      # When the fade ends.
+      attr_reader finish: Float
+
+      # How long the fade takes; 0 for a cut.
+      attr_reader length: Float
+
+      # How far the fade has still to go at +time+, from 1 to 0.
+      def at: (Float time) -> Float
+
+      private def share: (Float time) -> Float
+
+      private def cut: (Float time) -> Float
+    end
+  end
+end

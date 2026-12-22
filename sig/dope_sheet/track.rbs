@@ -1,0 +1,229 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # Something's moves as keyframes: each key says where it is at a time, as
+  # numbers in named channels, such as +x+, +y+, and +flip+, and how it
+  # moved there from the key before. Ask a track where it is at a time, and
+  # it answers each channel's number: at a key, that key's; between two,
+  # eased from one toward the next. A track is a value: adding a key answers
+  # a new track.
+  class Track < Data
+    # The channels a track moves, by name, and the number in each.
+    type values = Hash[Symbol, Float]
+
+    # A track with +keys+, in order of time, none unless given, in which
+    # +steps+ name the channels that cut from one key's number to the next
+    # rather than move, such as the order things are drawn in.
+    def self.new: (?keys: Array[Key], ?steps: Array[Symbol]) -> instance
+
+    def initialize: (?keys: Array[Key], ?steps: Array[Symbol]) -> void
+
+    # The keys, in order of time; of keys at one time, in the order they
+    # were added.
+    attr_reader keys: Array[Key]
+
+    # The channels that cut, at the middle of each move as its curve eases
+    # it, from one key's number to the next.
+    attr_reader steps: Array[Symbol]
+
+    # The track with a key at +time+ that changes the channels +changes+
+    # name, each to a number, or to a Move that carries the channel's own
+    # curve or bend, and keeps every other channel's number from the last
+    # key. The first key sets every channel the track will have. The track
+    # moves to the key along +ease+, an Ease curve, from the key before it.
+    # Raises KeyError for a channel that the first key didn't set.
+    def key: (Float time, ?ease: Ease::curve, **Float | Move changes) -> Track
+
+    # The track holding still at its last key until +time+.
+    def hold: (Float time) -> Track
+
+    # The track with the keys from +time+ on forgotten, so that it can go
+    # somewhere else from then on.
+    def before: (Float time) -> Track
+
+    # The track starting over from wherever it is at +time+: the keys from
+    # +time+ on are forgotten, and a key at +time+ holds where it was then,
+    # so that keys added after go on from there, as a card sent somewhere
+    # new in the middle of a move does. Before the first key, the track as
+    # it is.
+    def from: (Float time) -> Track
+
+    # The number in each channel at +time+: +nil+ before the first key, the
+    # last key's numbers after it, and between two keys, the numbers moved
+    # from one toward the other.
+    def at: (Float time) -> values?
+
+    # The last key's numbers, or +nil+ without keys.
+    def last: () -> values?
+
+    # The time of the first key, or 0 without keys.
+    def start: () -> Float
+
+    # The time of the last key, or 0 without keys.
+    def finish: () -> Float
+
+    private def keyed: (Float time, Ease::curve ease, Hash[Symbol, Float | Move] changes) -> Key
+
+    private def begun?: (Float time) -> bool
+
+    private def moving: (Float time) -> values?
+
+    # How one channel moves to a key, when it doesn't move as the key's
+    # other channels do: to the number #to, along its own curve #ease, or
+    # bent toward the number #bend on the way, as a quadratic Bézier curve
+    # whose control point #bend is.
+    class Move < Data
+      # A channel's move to +to+, along +ease+, an Ease curve, unless +nil+,
+      # in which case along the key's curve, and bent toward +bend+, unless
+      # +nil+.
+      def self.new: (to: Float, ?ease: Ease::curve?, ?bend: Float?) -> instance
+
+      def initialize: (to: Float, ?ease: Ease::curve?, ?bend: Float?) -> void
+
+      # The number the channel moves to.
+      attr_reader to: Float
+
+      # The curve the channel moves along, or +nil+ for the key's.
+      attr_reader ease: Ease::curve?
+
+      # The number the channel bends toward on the way, or +nil+.
+      attr_reader bend: Float?
+
+      # The changes among +changes+ that are moves, by channel.
+      def self.in: (Hash[Symbol, Float | Move] changes) -> Hash[Symbol, Move]
+
+      # The number each of +changes+ goes to, by channel.
+      def self.ends: (Hash[Symbol, Float | Move] changes) -> Hash[Symbol, Float]
+    end
+
+    # A keyframe: at #time, the number in each channel (#values), and how
+    # the track moves there from the key before: along #ease, with #moves
+    # for the channels that move otherwise.
+    class Key < Data
+      # A key at +time+ with the numbers +values+, which the track moves to
+      # along +ease+, and +moves+ for channels that move otherwise.
+      def self.new: (time: Float, values: values, ease: Ease::curve, moves: Hash[Symbol, Move]) -> instance
+
+      def initialize: (time: Float, values: values, ease: Ease::curve, moves: Hash[Symbol, Move]) -> void
+
+      # When the track is at the key.
+      attr_reader time: Float
+
+      # The number in each channel at the key.
+      attr_reader values: values
+
+      # The curve the channels move to the key along.
+      attr_reader ease: Ease::curve
+
+      # The channels that move to the key in a way of their own.
+      attr_reader moves: Hash[Symbol, Move]
+
+      # The numbers in each channel of a key after one with the numbers
+      # +last+, or +nil+ for the first key, that changes the channels
+      # +changes+ names. Raises KeyError for a channel +last+ doesn't have.
+      def self.values: (values? last, Hash[Symbol, Float] changes) -> values
+
+      # The keys of +keys+ before +time+, then a key at +time+ with the
+      # numbers +values+, to which the track moves steadily.
+      def self.from: (Array[Key] keys, Float time, values values) -> Array[Key]
+
+      # The keys of +keys+ before +time+.
+      def self.before: (Array[Key] keys, Float time) -> Array[Key]
+
+      # +keys+ with +key+ among them, in order of time, after every key at
+      # its time.
+      def self.insert: (Array[Key] keys, Key key) -> Array[Key]
+
+      # The curve the channel +name+ moves to the key along.
+      def curve: (Symbol name) -> Ease::curve
+
+      # The number the channel +name+ bends toward on its way to the key,
+      # or +nil+.
+      def bend: (Symbol name) -> Float?
+    end
+
+    # The move from one key to the next, at one time between them.
+    class Segment
+      # The move between the two of +keys+ around +time+, in which the
+      # channels +steps+ names cut, or +nil+ once the last key has passed.
+      def self.around: (Array[Key] keys, Array[Symbol] steps, Float time) -> Segment?
+
+      # The move between the two keys of +pair+ at +time+, in which the
+      # channels +steps+ names cut.
+      def initialize: (Array[Key] pair, Array[Symbol] steps, Float time) -> void
+
+      # How long the move takes.
+      def span: () -> Float
+
+      # The number in each channel at the time.
+      def values: () -> values
+
+      private def way: (Symbol name) -> (Step | Slide | Bend)
+
+      private def move: (Symbol name) -> (Slide | Bend)
+
+      private def main: () -> Float
+
+      private def eased: (Ease::curve curve) -> Float
+
+      @from: Key
+
+      @to: Key
+
+      @steps: Array[Symbol]
+
+      @progress: Float
+    end
+
+    # A channel that cuts from one number to the next once the move's
+    # eased progress, #eased, reaches a half.
+    class Step < Data
+      # A cut at +eased+ of the way.
+      def self.new: (Float eased) -> instance
+
+      def initialize: (Float eased) -> void
+
+      # How far the move has gone, eased.
+      attr_reader eased: Float
+
+      # +value+ before the cut, +target+ after.
+      def call: (Float value, Float target) -> Float
+    end
+
+    # A channel that moves in a straight line, #eased of the way.
+    class Slide < Data
+      # A slide +eased+ of the way.
+      def self.new: (Float eased) -> instance
+
+      def initialize: (Float eased) -> void
+
+      # How far the move has gone, eased.
+      attr_reader eased: Float
+
+      # The number #eased of the way from +value+ to +target+.
+      def call: (Float value, Float target) -> Float
+    end
+
+    # A channel that moves along a quadratic Bézier curve through a bend.
+    class Bend
+      # The curve toward +bend+, +eased+ of the way along.
+      def initialize: (Float bend, Float eased) -> void
+
+      # The number on the curve from +value+ to +target+.
+      def call: (Float value, Float target) -> Float
+
+      private def leaving: (Float value) -> Float
+
+      private def bending: () -> Float
+
+      private def arriving: (Float target) -> Float
+
+      @bend: Float
+
+      @eased: Float
+
+      @rest: Float
+    end
+  end
+end

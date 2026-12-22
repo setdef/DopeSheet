@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # Something on a sheet that is somewhere at every time, such as a Tween,
+  # a Track, a Dial, or a Fade.
+  interface _Part
+    # Where the part is at +time+.
+    def at: (Float time) -> untyped
+  end
+
+  # A moment that something should mark, such as a sound or a burst of
+  # dust: when it falls, its #name, and #details, plain values for
+  # whatever marks it, such as where it falls or how high it sounds.
+  class Cue < Data
+    # A cue at +time+ named +name+, with +details+, none unless given.
+    def self.new: (time: Float, name: Symbol, ?details: Hash[Symbol, untyped]) -> instance
+
+    def initialize: (time: Float, name: Symbol, ?details: Hash[Symbol, untyped]) -> void
+
+    # When the cue falls.
+    attr_reader time: Float
+
+    # What the cue marks.
+    attr_reader name: Symbol
+
+    # Plain values for whatever marks the cue.
+    attr_reader details: Hash[Symbol, untyped]
+  end
+
+  # A dope sheet: the parts of a scene by name, the cues, in order of time,
+  # and its beat, if it has one. Ask it where every part is at a time, and
+  # which cues fall in a span. A sheet is a value: putting a part or a cue
+  # on it answers a new sheet.
+  class Sheet < Data
+    # A sheet with +parts+, +cues+, and +beat+: none unless given.
+    def self.new: (?parts: Hash[Symbol, _Part], ?cues: Array[Cue], ?beat: Beat?) -> instance
+
+    def initialize: (?parts: Hash[Symbol, _Part], ?cues: Array[Cue], ?beat: Beat?) -> void
+
+    # The parts, by name.
+    attr_reader parts: Hash[Symbol, _Part]
+
+    # The cues, in order of time; of cues at one time, in the order they
+    # were cued.
+    attr_reader cues: Array[Cue]
+
+    # The sheet's beat, or +nil+.
+    attr_reader beat: Beat?
+
+    # The sheet with +part+ named +name+, in place of any part of that name.
+    def put: (Symbol name, _Part part) -> Sheet
+
+    # The part named +name+; raises KeyError for a name the sheet doesn't
+    # have.
+    def []: (Symbol name) -> _Part
+
+    # Where each part is at +time+, by name.
+    def at: (Float time) -> Hash[Symbol, untyped]
+
+    # The sheet with a cue named +name+ at +time+, with +details+.
+    def cue: (Float time, Symbol name, **untyped details) -> Sheet
+
+    # The cues that fall in +range+, a Range of times, in order:
+    # <tt>from...to</tt> leaves out a cue at +to+, <tt>from..to</tt> keeps
+    # it, and <tt>from..</tt> has no end.
+    def cues_in: (Range[Float] range) -> Array[Cue]
+  end
+end

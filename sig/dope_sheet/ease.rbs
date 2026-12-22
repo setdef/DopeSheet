@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # Easing curves, Robert Penner's equations: each turns how far a motion has
+  # gone in time, its progress from 0 to 1, into how far it has gone in
+  # space, from 0 at the start to 1 at the end. A curve that overshoots, as
+  # +:out_back+ and +:out_elastic+ do, passes 1 on the way.
+  module Ease
+    # A curve: the name of one in CURVES, or anything that answers +call+
+    # with progress from 0 to 1, such as a lambda.
+    type curve = Symbol | ^(Float) -> Float
+
+    # The curves by name. +:smooth+ is smoothstep; +:out_back+ overshoots
+    # by Penner's 1.70158 (Ease.out_back for another amount); +:linear+
+    # doesn't ease at all.
+    CURVES: Hash[Symbol, ^(Float) -> Float]
+
+    # A curve that goes past the end and settles back, by more the larger
+    # +overshoot+ is. 1.70158, Penner's, overshoots by 10%.
+    def self.out_back: (?Float overshoot) -> ^(Float) -> Float
+
+    private def self.back: (Float behind, Float overshoot) -> Float
+
+    private def self.cubed: (Float behind, Float factor) -> Float
+
+    private def self.out_elastic: (Float progress) -> Float
+
+    private def self.decay: (Float progress) -> Float
+
+    private def self.spring: (Float progress) -> Float
+
+    private def self.wave: (Float progress) -> Float
+
+    # A third of a turn, in radians: how far the wave of +:out_elastic+
+    # turns in each tenth of the motion.
+    THIRD_OF_A_TURN: Float
+
+    # The curve +curve+: the one CURVES names, or +curve+ itself when it is
+    # one already. Raises KeyError for a name CURVES doesn't have.
+    def self.[]: (curve curve) -> ^(Float) -> Float
+
+    # How far along +curve+ the motion is at +progress+, which is held
+    # between 0 and 1 first, so that a time before the start answers the
+    # start and one after the end answers the end.
+    def self.call: (curve curve, Float progress) -> Float
+
+    # +curve+ squeezed into the first +share+ of the way, which then holds at
+    # its end: <tt>done_by(:smooth, 0.66)</tt> has finished two-thirds of the
+    # way along.
+    def self.done_by: (curve curve, Float share) -> ^(Float) -> Float
+  end
+end

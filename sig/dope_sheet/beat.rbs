@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # A beat, as animators count one: a length of time, such as a
+  # twelve-frame beat at 24 frames a second, or half a second. Beats fall
+  # every #length seconds from #origin, before it as well as after. A beat
+  # says where beats fall and moves nothing onto one: an accent can come
+  # before, on, or after a beat, so a caller that wants a time on the beat
+  # asks for #nearest.
+  class Beat < Data
+    # Beats every +length+ seconds, which must be positive, counted from
+    # +origin+, which is 0 unless given.
+    def self.new: (length: Float, ?origin: Float) -> instance
+
+    def initialize: (length: Float, ?origin: Float) -> void
+
+    # How long a beat is.
+    attr_reader length: Float
+
+    # When beat 0 falls.
+    attr_reader origin: Float
+
+    # When the beat +count+ beats from #origin falls; a fraction falls
+    # between beats, and a negative count before #origin.
+    def at: (Float | Integer count) -> Float
+
+    # The beat nearest +time+; of two as near, the later.
+    def nearest: (Float time) -> Float
+
+    # The beats that fall in +range+, a Range of times with a beginning and
+    # an end, in order: <tt>from...to</tt> leaves out a beat at +to+, and
+    # <tt>from..to</tt> keeps it.
+    def within: (Range[Float] range) -> Array[Float]
+
+    private def after: (Float time) -> Enumerator::Lazy[Float, untyped]
+
+    private def beats: (Integer first) -> Enumerator::Lazy[Float, untyped]
+
+    private def count: (Float time) -> Integer
+  end
+end

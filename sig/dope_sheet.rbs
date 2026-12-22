@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Timing for animation, as an animator's dope sheet sets it down: given a
+# time, where things are, how far each motion has gone, and which cues fall
+# in a span. Every answer is a function of the time alone, so any moment can
+# be asked for, in any order. Times are in seconds.
+module DopeSheet
+end

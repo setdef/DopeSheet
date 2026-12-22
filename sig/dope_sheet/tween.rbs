@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # One number moving: from #from to #to, over #duration seconds from
+  # #start, along the easing curve #ease. A tween is a description, not a
+  # clock: ask it where the number is at a time.
+  class Tween < Data
+    # A tween from +from+ to +to+ over +duration+ seconds from +start+, which
+    # is 0 unless given, along +ease+ (an Ease curve), which is
+    # <tt>:linear</tt> unless given.
+    def self.new: (from: Float, to: Float, duration: Float, ?ease: Ease::curve, ?start: Float) -> instance
+
+    def initialize: (from: Float, to: Float, duration: Float, ?ease: Ease::curve, ?start: Float) -> void
+
+    # Where the number starts.
+    attr_reader from: Float
+
+    # Where the number ends.
+    attr_reader to: Float
+
+    # How long the number takes to move, in seconds.
+    attr_reader duration: Float
+
+    # The easing curve the number moves along.
+    attr_reader ease: Ease::curve
+
+    # When the number starts to move.
+    attr_reader start: Float
+
+    # Where the number is at +time+: #from until #start, #to once #duration
+    # has passed, and between them along #ease. Past the end it answers
+    # #from plus the whole distance moved, which can differ from #to in
+    # the last bit of a Float.
+    def at: (Float time) -> Float
+
+    private def eased: (Float time) -> Float
+
+    private def travel: (Float share) -> Float
+
+    # How far the motion has gone at +time+, eased, from 0 at #start to 1 at
+    # the end; 1 at every time when #duration isn't positive.
+    def progress: (Float time) -> Float
+
+    # Whether #duration has passed since #start at +time+.
+    def done?: (Float time) -> bool
+  end
+end

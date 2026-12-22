@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # Named spans of time laid end to end: the scenes of a film, each as long
+  # as it is, or the lines of a script, which share the time between two
+  # times. Ask a timeline which span a time falls in and how far into it.
+  class Timeline < Data
+    # Scenes from 0, each +lengths+ seconds long, in order.
+    def self.of: (**Float lengths) -> Timeline
+
+    # Lines from +from+ to +to+, in order, each held for its share of the
+    # time left once the holds in Seconds have theirs: +holds+ gives each
+    # line a share, a number, or a length, in Seconds.
+    def self.sharing: (Hash[untyped, Float | Integer | Seconds] holds, from: Float, to: Float) -> Timeline
+
+    # A timeline of +spans+, by name, in order, that ends at +finish+.
+    def self.new: (spans: Hash[untyped, Span], finish: Float) -> instance
+
+    def initialize: (spans: Hash[untyped, Span], finish: Float) -> void
+
+    # The spans by name, in order.
+    attr_reader spans: Hash[untyped, Span]
+
+    # When the last span ends.
+    attr_reader finish: Float
+
+    # The span named +name+; raises KeyError for a name it doesn't have.
+    def []: (untyped name) -> Span
+
+    # When the span named +name+ starts.
+    def start_of: (untyped name) -> Float
+
+    # When the span named +name+ ends: when the next starts, or #finish for
+    # the last.
+    def end_of: (untyped name) -> Float
+
+    # The name of the latest span started by +time+, and the seconds since
+    # it started, to the microsecond, so that a time on a frame lands where
+    # the numbers say: <tt>[:ending, 0.1]</tt>, never 0.10000000000000009.
+    # The last span goes on past #finish; before the first, +nil+.
+    def at: (Float time) -> [untyped, Float]?
+
+    private def start_after: (Integer position) -> Float?
+
+    private def position: (untyped name) -> Integer
+
+    private def current: (Float time) -> untyped
+
+    # Where a span starts, and how long it is.
+    class Span < Data
+      # A span from +start+ for +length+ seconds.
+      def self.new: (start: Float, length: Float) -> instance
+
+      def initialize: (start: Float, length: Float) -> void
+
+      # When the span starts.
+      attr_reader start: Float
+
+      # How long the span is: as long as it was given, or as its share.
+      attr_reader length: Float
+
+      # Spans of +lengths+, by name, laid end to end from +from+.
+      def self.laid: (Hash[untyped, Float] lengths, Float from) -> Hash[untyped, Span]
+
+      # When the last of +spans+ ends: its start plus its length, or 0
+      # without spans.
+      def self.past: (Hash[untyped, Span] spans) -> Float
+    end
+
+    # A line's hold given in seconds, rather than as a share.
+    class Seconds < Data
+      # A hold of +count+ seconds.
+      def self.new: (Float count) -> instance
+
+      def initialize: (Float count) -> void
+
+      # How many seconds the line holds.
+      attr_reader count: Float
+    end
+
+    # Lines' holds turned into lengths.
+    class Shares < Data
+      # The holds +holds+ shared out between +from+ and +to+.
+      def self.new: (holds: Hash[untyped, Float | Integer | Seconds], from: Float, to: Float) -> instance
+
+      def initialize: (holds: Hash[untyped, Float | Integer | Seconds], from: Float, to: Float) -> void
+
+      # Each line's hold.
+      attr_reader holds: Hash[untyped, Float | Integer | Seconds]
+
+      # When the first line starts.
+      attr_reader from: Float
+
+      # When the last line ends.
+      attr_reader to: Float
+
+      # How long each line holds, in seconds.
+      def lengths: () -> Hash[untyped, Float]
+
+      private def pace: () -> Float
+
+      private def left: () -> Float
+
+      private def fixed: () -> Float
+
+
+      private def shared: () -> Float
+    end
+  end
+end

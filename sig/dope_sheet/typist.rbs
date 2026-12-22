@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 setdef
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+module DopeSheet
+  # Someone typing at about #per_second keys a second, with a rhythm of
+  # their own: each key takes 0.6 to 1.4 times the average, as a stream of
+  # random numbers from #seed says. The same seed types the same way on
+  # every system.
+  class Typist < Data
+    # A typist of about +per_second+ keys a second, whose rhythm comes from
+    # +seed+, a positive Integer below 2,147,483,647.
+    def self.new: (per_second: Float | Integer, seed: Integer) -> instance
+
+    def initialize: (per_second: Float | Integer, seed: Integer) -> void
+
+    # How many keys a second the typist types, on average.
+    attr_reader per_second: Float | Integer
+
+    # Where the typist's rhythm starts.
+    attr_reader seed: Integer
+
+    # How long a key whose random number is +seed+ takes, as a share of the
+    # average: 0.6 to 1.4.
+    def self.stretch: (Integer seed) -> Float
+
+    # The time +at+, then each time +gaps+ later than the one before.
+    def self.running: (Float at, Array[Float] gaps) -> Array[Float]
+
+    # When each key of +string+ falls as the typist types it from the time
+    # +at+, at which the first key falls.
+    def type: (String string, at: Float) -> Typing
+
+    private def keys: (Float at, Integer count) -> Array[Float]
+
+    private def gaps: (Integer count) -> Array[Float]
+
+    private def seeds: () -> Enumerator[Integer, bot]
+
+    MODULUS: Integer
+
+    MULTIPLIER: Integer
+  end
+
+  # A string, and when each of its characters is typed: its #times.
+  class Typing < Data
+    # +string+ typed at +times+, one for each character, in order.
+    def self.new: (string: String, times: Array[Float]) -> instance
+
+    def initialize: (string: String, times: Array[Float]) -> void
+
+    # What is typed.
+    attr_reader string: String
+
+    # When each character is typed.
+    attr_reader times: Array[Float]
+
+    # How many characters have been typed by +time+, a key at +time+
+    # included.
+    def count_at: (Float time) -> Integer
+
+    # What has been typed by +time+.
+    def shown_at: (Float time) -> String
+  end
+end
