@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 ### Added
 
 - `DopeSheet::Sheet` holds a scene's parts, cues, and beat, and says where every part is at any time and which cues fall in a span. `DopeSheet::Cue` is a moment with a name and details.
@@ -18,3 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DopeSheet::Timeline` lays named spans end to end, as scenes of given lengths or as lines that share the time between two times.
 - `DopeSheet::Typist` says when each key of a string falls as someone types it, in a rhythm that a seed repeats.
 - `DopeSheet::Ease` has Robert Penner's easing curves by name, and takes any lambda as a curve.
+
+[Unreleased]: https://github.com/setdef/DopeSheet/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/setdef/DopeSheet/releases/tag/v0.1.0
